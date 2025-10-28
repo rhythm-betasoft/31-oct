@@ -1,8 +1,9 @@
 <template>
     <v-app-bar color="#E8E1C6">
-        <v-btn :to="{path:'/'}">Register</v-btn>
+        <v-btn class="ml-5" :to="{path:'/'}">Register</v-btn>
          <v-spacer style="height: 5px;"></v-spacer>
         <v-btn :to="{path:'/Profile'}">Profile</v-btn>
+        <v-btn :to="{path:'/EntireData'}">All Users</v-btn>
         <v-btn class="mr-10" @click="logout()">logout</v-btn>
     </v-app-bar>
 </template>
