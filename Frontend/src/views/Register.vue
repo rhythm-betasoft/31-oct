@@ -71,7 +71,7 @@
     </v-container>
 </template>
 
-<script>
+<script >
 import axios from 'axios';
 import { authStore } from '../store/authStore'
 export default {

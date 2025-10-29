@@ -13,6 +13,7 @@ const routes = [
     name: "Profile",
     path: "/Profile",
     component: Profile,
+    meta: { requiresAuth: true },
   },
   {
     name: "EntireData",
