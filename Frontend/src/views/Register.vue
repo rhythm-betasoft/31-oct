@@ -3,7 +3,7 @@
         <v-row>
             <v-col cols="12" md="9">
                 <v-img src="https://www.cultureville.co.uk/cdn/shop/collections/IMG_1304.jpg?v=1691194840&width=750"
-                    height="94.10vh" width="100%" cover></v-img>
+                    height="100vh" width="100%" cover></v-img>
             </v-col>
 
             <v-col cols="12" md="3" class="d-flex align-center justify-center">
@@ -56,7 +56,8 @@
                                 </v-btn>
                             </v-col>
                         </v-row>
-                        <div v-if="!flag" @click="toggleFlag" class="text-center mt-https://github.com/rhythm-betasoft/Authentication-express-typescript.git6 grey--text text-caption">
+                        <div v-if="!flag" @click="toggleFlag"
+                            class="text-center mt-https://github.com/rhythm-betasoft/Authentication-express-typescript.git6 grey--text text-caption">
                             Don’t have an account?
                             <a href="#" @click="toggleFlag" class="deep-orange--text text-decoration-none">Signup</a>
                         </div>
@@ -74,6 +75,7 @@
 <script >
 import axios from 'axios';
 import { authStore } from '../store/authStore'
+import { toast } from 'vue3-toastify';
 export default {
     data() {
         return {
@@ -89,45 +91,41 @@ export default {
             this.flag = !this.flag;
         },
 
-   async register() {
-    if (this.password !== this.confirm) {
-        alert("Passwords do not match");
-        return;
-    }
+        async register() {
+            if (this.password !== this.confirm) {
+                toast.error("Passwords do not match");
+                return;
+            }
 
-    try {
-        const response = await axios.post('http://localhost:5000/users/register', {
-            name: this.name,
-            email: this.email,
-            password: this.password,
-            confirm: this.confirm,
-        });
+            try {
+                const response = await axios.post('http://localhost:5000/users/register', {
+                    name: this.name,
+                    email: this.email,
+                    password: this.password,
+                    confirm: this.confirm,
+                });
 
-        const { accesstoken, refreshtoken, user } = response.data;
+                const { accesstoken, refreshtoken, user } = response.data;
+                if (!user) { toast.error("User not found"); throw new Error("User data is missing in the response."); }
+                const store = authStore();
+                store.setAuth(accesstoken, refreshtoken, user);
 
-        if (!user) {
-            throw new Error("User data is missing in the response.");
-        }
+                if (accesstoken && refreshtoken) {
+                    console.log('access Token:', accesstoken);
+                    console.log('refresh Token:', refreshtoken);
+                } else {
+                    console.error('Tokens not found in registration response');
+                }
 
-        const store = authStore();
-        store.setAuth(accesstoken, refreshtoken, user);
+                toast.success("Registration successful!");
+                this.toggleFlag();
 
-        if (accesstoken && refreshtoken) {
-            console.log('access Token:', accesstoken);
-            console.log('refresh Token:', refreshtoken);
-        } else {
-            console.error('Tokens not found in registration response');
-        }
-
-        alert("Registration successful!");
-        this.toggleFlag();
-
-    } catch (error) {
-        console.error("Registration error:", error);
-        const errorMessage = error.response?.data?.message || error.message || "Registration failed. Please try again.";
-        alert(errorMessage);
-    }
-},
+            } catch (error) {
+                console.error("Registration error:", error);
+                const errorMessage = error.response?.data?.message || error.message || "Registration failed. Please try again.";
+                toast.error(errorMessage);
+            }
+        },
 
         async login() {
             try {
@@ -144,12 +142,12 @@ export default {
                 } else {
                     console.error('Tokens not found in response data');
                 }
-                alert("Login successful!");
+                toast.success("Login successful!");
                 this.$router.push('/profile');
 
             } catch (error) {
                 console.error("Login error:", error);
-                alert("Login failed. Please check your credentials.");
+                toast.error(errorMessage);
             }
         }
     }

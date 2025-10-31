@@ -1,25 +1,30 @@
-import { createRouter, createWebHistory } from "vue-router";
-import Register from "../views/Register.vue";
-import Profile from '../views/Profile.vue'
-import EntireData from '../views/EntireData.vue'
-import { authStore } from "../store/authStore";
+import { createRouter, createWebHistory } from 'vue-router';
+import { authStore } from '../store/authStore';
+import Register from '../views/Register.vue';
+import Profile from '../views/Profile.vue';
+import EntireData from '../views/EntireData.vue';
+import UserListPage from '../views/UserListPage.vue'
+import { toast } from 'vue3-toastify';
+import 'vue3-toastify/dist/index.css';
+
 const routes = [
+  { name: 'Register', path: '/', component: Register },
   {
-    name: "Register",
-    path: "/",
-    component: Register,
-  },
-  {
-    name: "Profile",
-    path: "/Profile",
+    name: 'Profile',
+    path: '/Profile',
     component: Profile,
     meta: { requiresAuth: true },
   },
   {
-    name: "EntireData",
-    path: "/EntireData",
+    name: 'EntireData',
+    path: '/EntireData',
     component: EntireData,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
+  {
+    name:'UserListPage',
+    path:'/UserListPage',
+    component:UserListPage
   }
 ];
 
@@ -30,18 +35,23 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const store = authStore();
-
-  if (to.matched.some(record => record.meta.requiresAuth)) {
+  if (to.matched.some((record) => record.meta.requiresAuth)) {
     if (!store.isLoggedIn()) {
-      alert("You must be logged in to access this page.");
-      next({ name: 'Register' });
-    } else {
-      next();
+      toast.error('You must be logged in to access this page.', { autoClose: 3000 });
+      return next({ name: 'Register' });
     }
-  } else {
+    store.userRole(); 
+    if (to.matched.some((record) => record.meta.requiresAdmin)) {
+      if (store.user?.role !== 'admin') {
+        toast.error('Only admins can access this page.', { autoClose: 3000 });
+        return next({ name: 'Profile' }); 
+      }
+    }
+    next();
+  } 
+  else {
     next();
   }
 });
-
 
 export default router;

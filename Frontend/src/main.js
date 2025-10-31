@@ -1,4 +1,4 @@
-import { createApp, h } from 'vue';
+import { createApp } from 'vue';
 import App from './App.vue';
 import router from './routes/router.js';
 import 'vuetify/styles';
@@ -10,9 +10,9 @@ import { aliases, mdi } from 'vuetify/iconsets/mdi';
 import { createPinia } from 'pinia';
 import piniaPersist from 'pinia-plugin-persistedstate';
 
-// Create Pinia instance
+
 const pinia = createPinia();
-pinia.use(piniaPersist); // Plugin to persist store state
+pinia.use(piniaPersist);
 
 const vuetify = createVuetify({
   components,
@@ -23,5 +23,6 @@ const vuetify = createVuetify({
     sets: { mdi },
   },
 });
+const app = createApp(App);
 
-createApp(App).use(router).use(vuetify).use(pinia).mount('#app');
+app.use(router).use(vuetify).use(pinia).mount('#app');
